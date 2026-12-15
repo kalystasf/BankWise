@@ -1,0 +1,11 @@
+# NetBeans local/private machine paths (JANGAN di-push agar tidak bentrok di laptop anggota lain)
+nbproject/private/
+
+# Build & compiled artifacts
+build/
+dist/
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+*.log
