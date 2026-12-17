@@ -6,7 +6,7 @@ Disusun oleh **Kelompok 7 — S1 Sains Data, Telkom University**:
 1. **Muhammad Nurchasan Ibrahimovic** (103052400089)
 2. **Nadhiara Nefti Paramita** (103052400015)
 3. **Kalysta Safa Raina** (103052400056)
-4. **Shaema Nadhifah Arrahmah** (103052430008)
+4. **Shaema Nadhifah Arrahmah** (103052430018)
 5. **Virgie Arsepta** (103052300057)
 6. **Salsabila Rizqiyah Anwar** (103052300120)
 
