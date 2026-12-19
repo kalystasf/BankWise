@@ -159,25 +159,55 @@ public class DatasetService {
         this.data = cleaned;
     }
 
-    public List<Customer> getTrainData(double trainRatio) throws AppException {
+        public List<Customer> getTrainData(double trainRatio) throws AppException {
         double normalizedRatio = normalizeRatio(trainRatio, "trainRatio");
         ensureDataAvailable();
-
-        List<Customer> shuffled = getDeterministicallyShuffledData();
-        int splitIndex = (int) Math.round(shuffled.size() * normalizedRatio);
-        splitIndex = Math.max(1, Math.min(shuffled.size() - 1, splitIndex));
-        return new ArrayList<>(shuffled.subList(0, splitIndex));
+        return stratifiedSlice(normalizedRatio, true);
     }
 
     public List<Customer> getTestData(double testRatio) throws AppException {
         double normalizedRatio = normalizeRatio(testRatio, "testRatio");
         ensureDataAvailable();
+        return stratifiedSlice(normalizedRatio, false);
+    }
 
-        List<Customer> shuffled = getDeterministicallyShuffledData();
-        int testCount = (int) Math.round(shuffled.size() * normalizedRatio);
-        testCount = Math.max(1, Math.min(shuffled.size() - 1, testCount));
-        int startIndex = shuffled.size() - testCount;
-        return new ArrayList<>(shuffled.subList(startIndex, shuffled.size()));
+    /**
+     * Stratified split: data dipisah per kelas (subscribed yes/no), lalu masing-masing
+     * kelas dipotong dengan rasio yang sama. Dengan begitu proporsi kelas positif
+     * (~11.5% pada dataset deposito) di data latih dan data uji tetap seimbang.
+     * Data latih diambil dari awal urutan acak tiap kelas, data uji dari akhirnya,
+     * sehingga keduanya tidak saling tumpang tindih selama trainRatio + testRatio <= 1.
+     */
+    private List<Customer> stratifiedSlice(double ratio, boolean fromStart) {
+        List<Customer> positives = new ArrayList<>();
+        List<Customer> negatives = new ArrayList<>();
+        for (Customer c : getDeterministicallyShuffledData()) {
+            if (c.isSubscribed()) {
+                positives.add(c);
+            } else {
+                negatives.add(c);
+            }
+        }
+
+        List<Customer> result = new ArrayList<>();
+        result.addAll(sliceClass(positives, ratio, fromStart));
+        result.addAll(sliceClass(negatives, ratio, fromStart));
+
+        // Fallback: jika hasil kosong (dataset sangat kecil), ambil minimal satu data
+        if (result.isEmpty()) {
+            List<Customer> all = getDeterministicallyShuffledData();
+            result.add(fromStart ? all.get(0) : all.get(all.size() - 1));
+        }
+        Collections.shuffle(result, new Random(SPLIT_RANDOM_SEED));
+        return result;
+    }
+
+    private List<Customer> sliceClass(List<Customer> classData, double ratio, boolean fromStart) {
+        int count = (int) Math.round(classData.size() * ratio);
+        count = Math.max(0, Math.min(classData.size(), count));
+        return fromStart
+                ? classData.subList(0, count)
+                : classData.subList(classData.size() - count, classData.size());
     }
 
     public void saveToDatabase() throws AppException {

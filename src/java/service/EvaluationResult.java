@@ -56,6 +56,27 @@ public class EvaluationResult {
         return (2.0 * precision * recall) / (precision + recall);
     }
 
+    /**
+     * Specificity (True Negative Rate): kemampuan model mengenali nasabah
+     * yang memang tidak berlangganan deposito.
+     */
+    public double getSpecificity() {
+        int actualNegatives = trueNegative + falsePositive;
+        if (actualNegatives == 0) {
+            return 0.0;
+        }
+        return (double) trueNegative / actualNegatives;
+    }
+
+    /**
+     * Balanced Accuracy: rata-rata Recall dan Specificity. Lebih adil daripada
+     * Accuracy biasa untuk data tidak seimbang, karena model yang selalu menebak
+     * "tidak berlangganan" tidak lagi terlihat bagus.
+     */
+    public double getBalancedAccuracy() {
+        return (getRecall() + getSpecificity()) / 2.0;
+    }
+
     public int getTotalSamples() {
         return truePositive + falsePositive + trueNegative + falseNegative;
     }
