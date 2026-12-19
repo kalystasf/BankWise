@@ -222,7 +222,10 @@ public class MLPredictionService implements PredictionService {
             probs[i] = sigmoid(dotProduct(weights, featureMatrix[i]));
         }
 
-        for (double cand = 0.44; cand <= 0.78; cand += 0.02) {
+                // Loop memakai bilangan bulat (44..78, langkah 2) lalu dibagi 100,
+        // agar tidak terjadi akumulasi galat floating-point yang bisa melewatkan 0.78.
+        for (int step = 44; step <= 78; step += 2) {
+            double cand = step / 100.0;
             int tp = 0;
             int fp = 0;
             int fn = 0;

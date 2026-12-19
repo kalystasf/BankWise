@@ -57,6 +57,8 @@
                         <th>Precision</th>
                         <th>Recall</th>
                         <th>F1-Score</th>
+                        <th>Specificity</th>
+                        <th>Balanced Acc.</th>
                         <th>TP</th>
                         <th>FP</th>
                         <th>TN</th>
@@ -78,6 +80,8 @@
                                 <%= String.format(Locale.US, "%.2f%%", r.getF1Score() * 100.0) %>
                             </span>
                         </td>
+                        <td><%= String.format(Locale.US, "%.2f%%", r.getSpecificity() * 100.0) %></td>
+                        <td><%= String.format(Locale.US, "%.2f%%", r.getBalancedAccuracy() * 100.0) %></td>
                         <td><%= r.getTruePositive() %></td>
                         <td><%= r.getFalsePositive() %></td>
                         <td><%= r.getTrueNegative() %></td>
